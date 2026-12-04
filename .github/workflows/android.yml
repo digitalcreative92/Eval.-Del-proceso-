@@ -37,9 +37,18 @@ jobs:
       - name: Ícono de la app
         run: |
           mkdir -p assets
-          convert icon.png -resize 1024x1024 assets/icon-only.png
-          convert icon.png -resize 680x680 -background none -gravity center -extent 1024x1024 assets/icon-foreground.png
-          convert -size 1024x1024 xc:white assets/icon-background.png
+          python3 -m venv venv
+          venv/bin/pip install pillow
+          venv/bin/python - <<'PY'
+          from PIL import Image
+          im = Image.open('icon.png').convert('RGBA')
+          im.resize((1024, 1024)).save('assets/icon-only.png')
+          fg = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+          s = im.resize((680, 680))
+          fg.paste(s, (172, 172), s)
+          fg.save('assets/icon-foreground.png')
+          Image.new('RGB', (1024, 1024), 'white').save('assets/icon-background.png')
+          PY
           npx -y @capacitor/assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff'
 
       - name: Compilar APK
